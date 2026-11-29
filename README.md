@@ -1,3 +1,5 @@
+<img src="assets/logo.svg" alt="ListingPass" width="300">
+
 # ListingPass
 
 A GPSR pre-check for English product listings, built on a small fine-tuned Qwen model that runs locally.

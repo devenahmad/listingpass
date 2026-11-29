@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 96" role="img" aria-label="ListingPass">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b59cff"/>
+      <stop offset="1" stop-color="#5b3fd9"/>
+    </linearGradient>
+  </defs>
+  <rect width="340" height="96" rx="18" fill="#fff"/>
+  <g transform="translate(18 16)">
+    <rect width="64" height="64" rx="16" fill="url(#g)"/>
+    <path fill="#fff" d="M13 13h38v8H13zM13 26h19v8H13z"/>
+    <path fill="#fff" d="M13 42.5 18.8 36.700 25.500 43.400 45.200 23.700 51 29.500 25.500 55z"/>
+  </g>
+  <text x="98" y="60" font-family="Poppins, 'Segoe UI', Arial, sans-serif" font-size="34" font-weight="600" letter-spacing="-0.5" fill="#12101c" textLength="222" lengthAdjust="spacingAndGlyphs">Listing<tspan fill="#5b3fd9">Pass</tspan></text>
+</svg>
