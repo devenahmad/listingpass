@@ -1,11 +1,13 @@
 """ListingPass local web app. Run: python app.py, then open http://127.0.0.1:8000"""
 import json
+import re
 import sys
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import gpsr
+import history
 from ollama_client import MODEL, ask
 
 PAGE = Path(__file__).resolve().parent / "index.html"
@@ -53,17 +55,30 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def local_host(self):
+        return self.headers.get("Host") in (f"{HOST}:{PORT}", f"localhost:{PORT}")
+
     def do_GET(self):
+        if not self.local_host():
+            return self.reply(404, {"error": "not found"})
         if self.path == "/":
-            self.reply(200, PAGE.read_bytes(), "text/html")
-        else:
-            self.reply(404, {"error": "not found"})
+            return self.reply(200, PAGE.read_bytes(), "text/html")
+        if self.path == "/api/history":
+            return self.reply(200, history.recent())
+        match = re.fullmatch(r"/api/history/(\d{1,9})", self.path)
+        saved = history.get(int(match.group(1))) if match else None
+        if saved:
+            return self.reply(200, saved)
+        self.reply(404, {"error": "not found"})
 
     def do_POST(self):
         # JSON-only and local-host-only, so other websites cannot drive the model.
-        if (self.path != "/api/check" or self.headers.get("Host") not in (f"{HOST}:{PORT}", f"localhost:{PORT}")
+        if (self.path not in ("/api/check", "/api/history/clear") or not self.local_host()
                 or not self.headers.get("Content-Type", "").startswith("application/json")):
             return self.reply(404, {"error": "not found"})
+        if self.path == "/api/history/clear":
+            history.clear()
+            return self.reply(200, [])
         try:
             length = int(self.headers.get("Content-Length", 0))
             if length > 20000:
@@ -74,6 +89,8 @@ class Handler(BaseHTTPRequestHandler):
             start = time.time()
             result = report(listing, ask(listing, MODEL_NAME)["response"])
             result["seconds"] = round(time.time() - start, 1)
+            if "items" in result:
+                history.save(listing, result)
             self.reply(200, result)
         except (ValueError, KeyError, AttributeError, TypeError):
             self.reply(400, {"error": "Bad request."})
