@@ -18,7 +18,9 @@ cells = [
     md("# ListingPass: fine-tune Qwen3-1.7B for GPSR listing checks\n"
        "Runtime > Change runtime type > **T4 GPU**, then run the cells in order."),
     md("### 1. Install"),
-    code('!pip install -q "transformers>=4.55,<5" "peft>=0.17" accelerate\n!nvidia-smi\n%mkdir -p /content/listingpass\n%cd /content/listingpass'),
+    code('!pip install -q "transformers>=4.55,<5" "peft>=0.17" accelerate\n'
+         '# Colab ships an old torchao that PEFT rejects; this project does not use it.\n'
+         '!pip uninstall -y -q torchao\n!nvidia-smi\n%mkdir -p /content/listingpass\n%cd /content/listingpass'),
     md("### 2. Write the project files (just run)"),
 ]
 cells += [code(f"%%writefile {name}\n" + (SRC / name).read_text(encoding="utf-8")) for name in FILES]
