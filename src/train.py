@@ -12,7 +12,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, get_linear_schedul
 import gpsr
 
 MODEL = "Qwen/Qwen3-1.7B"
-EPOCHS, BATCH, ACCUM, LR, RANK, SEED = 3, 8, 1, 2e-4, 16, 7
+EPOCHS, BATCH, ACCUM, LR, RANK, SEED = 2, 8, 1, 2e-4, 16, 7
 OUT = Path("outputs")
 
 
@@ -59,7 +59,11 @@ def generate(model, tok, rows, size=16):
 
 def evaluate(label, model, tok, sets, results):
     for name, rows in sets.items():
-        outputs = generate(model, tok, rows)
+        cache = OUT / f"{label}_{name}_outputs.json"
+        if label == "base" and cache.exists():  # reuse base replies from an earlier run
+            outputs = json.loads(cache.read_text(encoding="utf-8"))
+        else:
+            outputs = generate(model, tok, rows)
         metrics = gpsr.score(rows, outputs)
         results.setdefault(name, {})[label] = metrics
         (OUT / f"{label}_{name}_outputs.json").write_text(
@@ -89,6 +93,9 @@ def main():
     model = get_peft_model(model, LoraConfig(
         r=RANK, lora_alpha=2 * RANK, lora_dropout=0.05, bias="none", task_type="CAUSAL_LM",
         target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]))
+    # recompute activations in the backward pass so training fits in a 16 GB T4
+    model.enable_input_require_grads()
+    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     params = [p for p in model.parameters() if p.requires_grad]
     for p in params:
         p.data = p.data.float()
