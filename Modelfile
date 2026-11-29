@@ -1,0 +1,4 @@
+FROM ./model/listingpass-q4_k_m.gguf
+PARAMETER temperature 0
+PARAMETER num_ctx 2048
+PARAMETER stop "<|im_end|>"

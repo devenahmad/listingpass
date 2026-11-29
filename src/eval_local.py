@@ -35,6 +35,24 @@ def main(model=MODEL):
         print(f"\n{split}: {json.dumps({k: v for k, v in metrics.items() if k != 'per_field_accuracy_pct'})}")
         (ROOT / "results" / "local_q4_results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
 
+    # speed without any GPU, on the challenge listings
+    rows = [json.loads(l) for l in open(ROOT / "data" / "challenge.jsonl", encoding="utf-8")]
+    ask("Warm up listing", model, cpu_only=True)
+    seconds, speeds = [], []
+    for row in rows:
+        start = time.time()
+        reply = ask(row["listing"], model, cpu_only=True)
+        seconds.append(time.time() - start)
+        if reply.get("eval_duration"):
+            speeds.append(reply["eval_count"] / reply["eval_duration"] * 1e9)
+    results["cpu_only"] = {
+        "examples": len(rows),
+        "median_seconds_per_listing": round(statistics.median(seconds), 2),
+        "median_tokens_per_second": round(statistics.median(speeds), 1) if speeds else None,
+    }
+    print("cpu only:", json.dumps(results["cpu_only"]))
+    (ROOT / "results" / "local_q4_results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+
 
 if __name__ == "__main__":
     main(*sys.argv[1:2])
