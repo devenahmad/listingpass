@@ -1,0 +1,147 @@
+{
+  "test": {
+    "rules": {
+      "examples": 200,
+      "valid_json_pct": 100.0,
+      "field_accuracy_pct": 73.9,
+      "exact_listing_pct": 28.0,
+      "missing_precision_pct": 53.9,
+      "missing_recall_pct": 93.0,
+      "missing_f1_pct": 68.2,
+      "correct_quote_pct": 96.0,
+      "unverifiable_quote_pct": 0.0,
+      "per_field_accuracy_pct": {
+        "manufacturer_name": 80.0,
+        "manufacturer_postal": 83.5,
+        "manufacturer_contact": 81.5,
+        "rp_name": 63.0,
+        "rp_postal": 68.0,
+        "rp_contact": 67.0,
+        "product_id": 73.0,
+        "safety_warning": 75.0
+      }
+    },
+    "base": {
+      "examples": 200,
+      "valid_json_pct": 100.0,
+      "field_accuracy_pct": 80.6,
+      "exact_listing_pct": 40.5,
+      "missing_precision_pct": 91.8,
+      "missing_recall_pct": 58.7,
+      "missing_f1_pct": 71.6,
+      "correct_quote_pct": 96.0,
+      "unverifiable_quote_pct": 2.6,
+      "per_field_accuracy_pct": {
+        "manufacturer_name": 85.5,
+        "manufacturer_postal": 85.0,
+        "manufacturer_contact": 87.5,
+        "rp_name": 73.0,
+        "rp_postal": 71.5,
+        "rp_contact": 69.0,
+        "product_id": 93.5,
+        "safety_warning": 80.0
+      }
+    },
+    "finetuned": {
+      "examples": 200,
+      "valid_json_pct": 100.0,
+      "field_accuracy_pct": 99.2,
+      "exact_listing_pct": 97.0,
+      "missing_precision_pct": 99.3,
+      "missing_recall_pct": 98.7,
+      "missing_f1_pct": 99.0,
+      "correct_quote_pct": 99.8,
+      "unverifiable_quote_pct": 0.2,
+      "per_field_accuracy_pct": {
+        "manufacturer_name": 99.5,
+        "manufacturer_postal": 99.5,
+        "manufacturer_contact": 98.5,
+        "rp_name": 99.0,
+        "rp_postal": 99.0,
+        "rp_contact": 99.0,
+        "product_id": 100.0,
+        "safety_warning": 99.5
+      }
+    }
+  },
+  "challenge": {
+    "rules": {
+      "examples": 12,
+      "valid_json_pct": 100.0,
+      "field_accuracy_pct": 72.9,
+      "exact_listing_pct": 33.3,
+      "missing_precision_pct": 65.2,
+      "missing_recall_pct": 95.7,
+      "missing_f1_pct": 77.6,
+      "correct_quote_pct": 100.0,
+      "unverifiable_quote_pct": 0.0,
+      "per_field_accuracy_pct": {
+        "manufacturer_name": 75.0,
+        "manufacturer_postal": 83.3,
+        "manufacturer_contact": 75.0,
+        "rp_name": 66.7,
+        "rp_postal": 66.7,
+        "rp_contact": 66.7,
+        "product_id": 100.0,
+        "safety_warning": 50.0
+      }
+    },
+    "base": {
+      "examples": 12,
+      "valid_json_pct": 100.0,
+      "field_accuracy_pct": 76.0,
+      "exact_listing_pct": 25.0,
+      "missing_precision_pct": 90.0,
+      "missing_recall_pct": 57.4,
+      "missing_f1_pct": 70.1,
+      "correct_quote_pct": 97.5,
+      "unverifiable_quote_pct": 10.5,
+      "per_field_accuracy_pct": {
+        "manufacturer_name": 66.7,
+        "manufacturer_postal": 83.3,
+        "manufacturer_contact": 66.7,
+        "rp_name": 83.3,
+        "rp_postal": 75.0,
+        "rp_contact": 83.3,
+        "product_id": 83.3,
+        "safety_warning": 66.7
+      }
+    },
+    "finetuned": {
+      "examples": 12,
+      "valid_json_pct": 100.0,
+      "field_accuracy_pct": 99.0,
+      "exact_listing_pct": 91.7,
+      "missing_precision_pct": 100.0,
+      "missing_recall_pct": 97.9,
+      "missing_f1_pct": 98.9,
+      "correct_quote_pct": 100.0,
+      "unverifiable_quote_pct": 0.0,
+      "per_field_accuracy_pct": {
+        "manufacturer_name": 100.0,
+        "manufacturer_postal": 100.0,
+        "manufacturer_contact": 100.0,
+        "rp_name": 100.0,
+        "rp_postal": 100.0,
+        "rp_contact": 100.0,
+        "product_id": 100.0,
+        "safety_warning": 91.7
+      }
+    }
+  },
+  "training": {
+    "base_model": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "method": "LoRA",
+    "rank": 16,
+    "alpha": 32,
+    "epochs": 2,
+    "batch_size": 8,
+    "learning_rate": 0.0002,
+    "seed": 7,
+    "train_examples": 1600,
+    "seconds": 1276,
+    "gpu": "Tesla T4",
+    "peak_gpu_memory_gb": 11.27
+  }
+}
