@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ListingPass</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#16202e; --muted:#5c6878; --line:#dde2ea; --brand:#1f4fd8;
+          --ok:#11743d; --bad:#b3261e; --warn:#8a5a00; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, Segoe UI, sans-serif; }
+  header { padding:20px 24px; border-bottom:1px solid var(--line); background:var(--card); }
+  h1 { margin:0; font-size:22px; } header p { margin:4px 0 0; color:var(--muted); }
+  main { max-width:1150px; margin:0 auto; padding:20px 16px; display:grid; gap:16px; grid-template-columns:1fr 1fr; }
+  @media (max-width:800px) { main { grid-template-columns:1fr; } }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  textarea { width:100%; min-height:300px; padding:12px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+  button { border:0; border-radius:8px; padding:10px 16px; background:var(--brand); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--brand); border:1px solid var(--line); }
+  button:disabled { opacity:.6; cursor:wait; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .score { font-size:28px; font-weight:700; } .meta { color:var(--muted); font-size:13px; }
+  .item { border-top:1px solid var(--line); padding:10px 0; }
+  .tag { display:inline-block; min-width:92px; text-align:center; border-radius:20px; padding:1px 10px; margin-right:8px;
+         font-size:12px; font-weight:700; border:1px solid currentColor; }
+  .present { color:var(--ok); } .missing { color:var(--bad); } .review { color:var(--warn); } .not_required { color:var(--muted); }
+  blockquote { margin:6px 0 0; padding-left:10px; border-left:3px solid var(--line); color:var(--muted); overflow-wrap:anywhere; }
+  .item input { width:100%; margin-top:6px; padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ListingPass</h1>
+  <p>GPSR pre-check for product listings. Runs on this laptop with a fine-tuned Qwen3. Not legal advice; product pictures are not checked.</p>
+</header>
+<main>
+  <section>
+    <label for="listing"><strong>Product listing (English)</strong></label>
+    <textarea id="listing" placeholder="Paste your listing here"></textarea>
+    <div class="row">
+      <button id="check">Check listing</button>
+      <button class="ghost" id="sample">Load example</button>
+    </div>
+  </section>
+  <section id="result" aria-live="polite"><p class="meta">The report appears here.</p></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const NAMES = { present:"Found", missing:"Missing", review:"Check by hand", not_required:"Not needed" };
+const SAMPLE = `Kids scooter, foldable
+Light aluminium frame, adjustable height. Ships from our warehouse at 12 Lagerweg, 04109 Leipzig, Germany.
+Made by Hangzhou Rolling Toys Co., Ltd.
+Warning: you will not want to give it back!
+Questions? Send us a message through the marketplace.`;
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+function render(data) {
+  const box = $("result");
+  box.replaceChildren();
+  if (data.error) return box.append(el("p", data.error, "missing"));
+  const done = data.found === data.needed;
+  box.append(el("div", `${data.found} / ${data.needed} found`, "score " + (done ? "present" : "missing")));
+  box.append(el("p", `${done ? "All text items were found. Still check the picture and the facts." : "Fix the items below, then check again."} Checked in ${data.seconds}s.`, "meta"));
+  const inputs = [];
+  for (const item of data.items) {
+    const row = el("div", undefined, "item");
+    row.append(el("span", NAMES[item.status], "tag " + item.status), el("strong", item.label));
+    if (item.quote && item.status !== "not_required") row.append(el("blockquote", String(item.quote)));
+    if (item.status === "missing" || item.status === "review") {
+      const input = el("input");
+      input.placeholder = item.placeholder;
+      input.setAttribute("aria-label", item.label);
+      inputs.push([item, input]);
+      row.append(input);
+    }
+    box.append(row);
+  }
+  if (inputs.length) {
+    const apply = el("button", "Add my details and re-check");
+    const draft = el("button", "Add placeholders to listing", "ghost");
+    apply.onclick = () => {
+      const lines = inputs.filter(([, i]) => i.value.trim()).map(([item, i]) => `${item.prefix} ${i.value.trim()}`);
+      if (!lines.length) return inputs[0][1].focus();
+      $("listing").value += "\n" + lines.join("\n");
+      check();
+    };
+    draft.onclick = () => {
+      $("listing").value += "\n" + inputs.map(([item]) => `${item.prefix} ${item.placeholder}`).join("\n");
+      $("listing").focus();
+    };
+    const row = el("div", undefined, "row");
+    row.append(apply, draft);
+    box.append(row);
+  }
+}
+
+async function check() {
+  const button = $("check");
+  button.disabled = true;
+  button.textContent = "Checking...";
+  try {
+    const response = await fetch("/api/check", { method:"POST", headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify({ listing: $("listing").value }) });
+    render(await response.json());
+  } catch (error) {
+    render({ error: "The local server is not reachable." });
+  }
+  button.disabled = false;
+  button.textContent = "Check listing";
+}
+
+$("check").onclick = check;
+$("sample").onclick = () => { $("listing").value = SAMPLE; };
+</script>
+</body>
+</html>
